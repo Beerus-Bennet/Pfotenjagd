@@ -12,3 +12,7 @@ Beutejagd auf dem Bildschirm für Katzen. Reine Web-App ohne Build-Schritt.
 In `index.html` einen Eintrag in `KIND` (Bewegungsstil) und eine Zeichenfunktion gleichen Namens in `DRAW` anlegen.
 
 Werte und Einstellungen liegen nur im Browser des jeweiligen Geräts.
+
+## 3D-Darstellung
+
+`tiere3d.js` zeichnet die Tiere räumlich mit `three.min.js` (Three.js r160, MIT-Lizenz). Ohne WebGL oder auf langsamen Geräten zeigt die App automatisch die flache Zeichnung aus `index.html`.
