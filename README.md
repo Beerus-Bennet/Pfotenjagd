@@ -11,7 +11,7 @@ Beutejagd auf dem Bildschirm für Katzen. Reine Web-App ohne Build-Schritt.
 
 In `index.html` einen Eintrag in `KIND` (Bewegungsstil) und eine Zeichenfunktion gleichen Namens in `DRAW` anlegen.
 
-Werte und Einstellungen liegen nur im Browser des jeweiligen Geräts.
+Werte und Einstellungen liegen nur im Browser des jeweiligen Geräts. Jede Katze hat ein Profil mit einzelnen Runden, die Seite kann sie als Text kopieren und als Datei sichern oder laden.
 
 ## 3D-Darstellung
 

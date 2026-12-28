@@ -1,10 +1,10 @@
 // Online immer die neueste Fassung, offline die gespeicherte. Bei neuen Dateien: Liste ergänzen und VERSION erhöhen.
-const VERSION = 'pfotenjagd-7';
+const VERSION = 'pfotenjagd-8';
 const FILES = ['./', 'index.html', 'manifest.json', 'three.min.js', 'tiere3d.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(ks => Promise.all(ks.filter(k => k.startsWith('pfotenjagd-7') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+  .then(ks => Promise.all(ks.filter(k => k.startsWith('pfotenjagd-8') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(r => {

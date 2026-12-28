@@ -45,7 +45,14 @@ button.key{background:var(--key);color:var(--onkey)}button[aria-pressed=true]{ba
 <section class="band" style="padding-top:24px"><div class="in start">
 <div><h1>Pfotenjagd</h1><p>Tablet flach auf den Boden legen, starten, Katze machen lassen. Oben tippst du zur Probe selbst.</p><p id="home" hidden>Für echtes Vollbild am iPad: Teilen, dann „Zum Home-Bildschirm“, und von dort starten.</p></div>
 <div class="row"><button class="key" id="go">Jagd starten</button><button id="test">Vorlieben testen</button></div>
-</div></section>
+</div>
+<style>
+#wahl{margin-top:26px}#wahl h2{font-size:24px;margin-bottom:10px}
+#add{display:flex;gap:10px;margin-top:12px;max-width:440px}
+#add input{flex:1;font:16px "Nunito Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:16px;border:2px solid var(--ink);background:transparent;color:var(--ink)}#add input::placeholder{color:inherit;opacity:.75}
+</style>
+<div class="in" id="wahl"><h2>Wer spielt?</h2><div class="row" id="cats"></div>
+<form id="add"><input id="catname" maxlength="24" placeholder="Name der Katze" aria-label="Name der Katze" autocomplete="off"><button id="addb">Hinzufügen</button></form></div></section>
 
 <style>
 #prey{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
@@ -80,13 +87,26 @@ input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:
 #fav{display:grid;gap:10px;margin:18px 0;max-width:820px}
 #fav div{display:grid;grid-template-columns:104px minmax(0,1fr) 92px;gap:12px;align-items:center;font-weight:700}
 #fav i{display:block;height:26px;border-radius:9px;background:var(--key);min-width:6px}#fav span:last-child{text-align:right;font-weight:400}
-#add{display:flex;gap:10px;margin-top:14px;max-width:440px}
-#add input{flex:1;font:16px "Nunito Sans",sans-serif;min-height:48px;padding:0 16px;border-radius:16px;border:2px solid var(--ink);background:transparent;color:var(--ink)}
+#kz{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:18px 24px;margin:18px 0 8px}#kz b{display:block;font:800 clamp(28px,5vw,40px)/1.05 Grandstander,sans-serif}
+#alt h3{font-size:21px;margin:30px 0 8px}
+#verlauf{--bg0:light-dark(#fff4c4,#1c2a66);display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:2px solid var(--ink);padding-top:26px}
+#verlauf button{flex:1;max-width:44px;height:100%;min-height:0;padding:0 1px;border-radius:0;background:none;display:flex;align-items:flex-end}
+#verlauf i{position:relative;display:block;width:100%;min-height:2px;border-radius:4px 4px 0 0;background:color-mix(in srgb,var(--key) 60%,var(--bg0))}#verlauf [aria-current] i{background:var(--key)}
+#verlauf i span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font:700 14px "Nunito Sans",sans-serif;color:var(--ink)}
+#vinfo{margin:8px 0 0;min-height:3em}#stil{margin:0;padding-left:20px;max-width:62ch}#stil li{margin-bottom:6px}
+#runden{display:grid;gap:8px;max-width:820px}#runden>div>button{width:100%;display:grid;grid-template-columns:1.3fr 1.2fr .7fr;gap:10px;text-align:left;font:700 16px "Nunito Sans",sans-serif;align-items:center}#runden>div>button span:last-child{text-align:right}
+.mehr{padding:12px 4px 10px}#akt{margin-top:34px}#akt button{font-size:16px}#meld{min-height:1.6em;margin:12px 0 0;font-weight:700}#txt{width:100%;height:160px;font:14px/1.4 monospace;margin-top:10px}
 </style>
-<section class="band alt"><div class="in"><h2>Lieblingsbeute</h2>
-<p>Pfotenhiebe pro Minute, je Katze gezählt. Am fairsten ist „Vorlieben testen“: jede Beute 30 Sekunden, zufällige Reihenfolge, gleicher Untergrund.</p>
-<div class="row" id="cats"></div><form id="add"><input id="catname" maxlength="24" placeholder="Name der Katze" aria-label="Name der Katze"><button>Hinzufügen</button></form>
-<div id="fav"></div><p id="stil" style="font-weight:700"></p><button id="wipe" style="font-size:15px;min-height:44px">Werte dieser Katze löschen</button></div></section>
+<section class="band alt" id="alt"><div class="in"><h2 id="ah">Auswertung</h2>
+<p id="leer">Noch keine Runde gespeichert. Oben die Katze antippen und „Jagd starten“, dann landet jede Runde hier.</p>
+<div id="aus"><div id="mitR"><div id="kz"></div>
+<h3>Verlauf der letzten Runden, Hiebe pro Minute</h3><div id="verlauf"></div><p id="vinfo" aria-live="polite"></p></div>
+<h3>Lieblingsbeute</h3><div id="fav"></div>
+<h3>Was die Werte zeigen</h3><ul id="stil"></ul>
+<h3>Runden</h3><div id="runden"></div><button id="mehrR" style="margin-top:10px;font-size:16px"></button></div>
+<div class="row" id="akt"><button id="kop" class="key">Auswertung kopieren</button><button id="sic">Sicherung speichern</button><button id="lad">Sicherung laden</button><button id="umb">Umbenennen</button><button id="wipe"></button><button id="weg"></button></div>
+<input type="file" id="datei" accept=".json,application/json" hidden><p id="meld" role="status"></p><textarea id="txt" hidden readonly aria-label="Auswertung als Text"></textarea>
+<p style="margin:0">Gespeichert nur auf diesem Gerät, automatisch schon während der Runde. Safari und die App auf dem Home-Bildschirm haben getrennte Speicher.</p></div></section>
 
 <style>
 dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 40px;margin:18px 0 0}
@@ -109,6 +129,8 @@ dt{font:800 21px/1.15 Grandstander,sans-serif;margin-bottom:5px}dd{margin:0}a{co
 #out{right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));width:52px;height:52px;border-radius:50%;background:conic-gradient(#ffd32b var(--h,0%),#ffffff2e 0);padding:0;min-height:0}
 #out svg{position:absolute;inset:5px;background:#14204fcc;border-radius:50%}
 #tip{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);width:max-content;max-width:88vw;background:#14204fee;color:#fff;padding:12px 18px;border-radius:16px;text-align:center;pointer-events:none;transition:opacity .6s}
+#wer{left:calc(10px + env(safe-area-inset-left,0px));top:calc(10px + env(safe-area-inset-top,0px));min-height:44px;padding:8px 16px;font-size:16px;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;background:linear-gradient(90deg,#1b3fae var(--h,0%),#14204fcc 0)}
+#werl{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(64px + env(safe-area-inset-top,0px));display:grid;gap:8px;max-width:70vw}#werl button{background:#fff4c4;color:#14204f;touch-action:none}#werl [aria-pressed=true]{background:#ffd32b}
 #sure{position:absolute;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:#ffd32b;color:#14204f;min-height:60px}
 #end{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:24px;background:#101a45f2;color:#fdf3cf}
 #end h2{font-size:clamp(34px,7vw,56px)}#end p{margin:0;max-width:40ch}
@@ -116,6 +138,7 @@ dt{font:800 21px/1.15 Grandstander,sans-serif;margin-bottom:5px}dd{margin:0}a{co
 </style>
 <div id="play" hidden><canvas id="game"></canvas>
 <button id="out" class="hold" aria-label="Beenden, gedrückt halten"><svg viewBox="0 0 42 42" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M15 15l12 12M27 15L15 27"/></svg></button>
+<button id="wer" class="hold" aria-label="Katze wechseln, gedrückt halten"></button><div id="werl" hidden></div>
 <button id="sure" hidden>Wirklich beenden?</button>
 <div id="tip">Beenden: Kreuz oben rechts 1,5 Sekunden halten, dann unten links bestätigen</div>
 <div id="end" hidden><h2>Beute gemacht!</h2><p id="sum"></p><p>Gib jetzt ein Leckerli oder ein echtes Spielzeug zum Reinbeißen. So bekommt die Jagd ein richtiges Ende.</p><button id="back" class="hold">Zum Menü (gedrückt halten)</button></div></div>
@@ -146,7 +169,7 @@ const SCENE={auto:{n:'Passend zur Beute'},teppich:{n:'Teppich',light:1,g:['#f3e3
 const FUR={dark:['#d9ae66','#efe0bd','#c3c7d2','#e6ad62'],light:['#4a3828','#343a4c','#40301f','#26304f']};
 const PAL={dark:['#ffd93b','#f7f4e6','#bfe0ff','#ffe98f'],light:['#1b3c9f','#2a2d3c','#2f55b0','#43352a']};
 const DEF={prey:['hase','praerie','maus','falter'],scene:'auto',speed:1,size:1,num:{},lvl:{},mix:false,view:'3d',wait:1,learn:true,side:'egal',mins:5,change:45,vol:30,covers:true,flee:true,auto:false,cat:'c1'};
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 const S={...DEF,...load('pj-set2',{})};S.auto=false;if(S.d3===false){S.view='2d'}delete S.d3;S.prey=S.prey.filter(k=>KIND[k]);if(!S.prey.length)S.prey=[...DEF.prey];
 // bei „Passend“ und gemischten Arten: Löcher, sobald ein Höhlentier dabei ist
 const autoSc=ks=>S.scene!=='auto'?S.scene:ks.some(k=>KIND[k].bur)?'bau':KIND[ks[0]].sc;
@@ -312,7 +335,7 @@ class Stage{
   // Hieb ins Leere: Nachschub kommt sofort
   if(!p){for(const w of this.q)w.t=Math.min(w.t,.05);if(fresh)for(const z of this.ps)if(z.st==='under'&&!z.cue){z.hole=this.burrow(z,x,y);z.x=z.hole.x;z.y=z.hole.y;z.t=Math.min(z.t,.45)}return}
   const hd=this.head(p),bd=Math.hypot(hd[0]-x,hd[1]-y);
-  if(bd<p.u*.78){if(k.hit||p.lock>this.time)return;k.hit=true;p.lock=this.time+.16;this.hit(p);return}
+  if(bd<p.u*.78){if(k.hit||p.lock>this.time)return;k.hit=true;p.lock=this.time+.16;if(g)g.run.tr++;this.hit(p);return}
   if(!tap||p.st==='flee'||p.st==='stun')return;
   if(bd<p.u*1.9){if(S.flee&&!(g&&g.calm)){this.aim(p,x,y);if(R()<.5)snd(KIND[p.k].s)}}
   else if(fresh&&g&&!BUR[p.st]){for(const o of this.cov)if(Math.hypot(o.x-x,o.y-y)<o.r){o.sh=.4;snd('raschel')}
@@ -326,9 +349,9 @@ class Stage{
   if(p.k==='licht'){p.k='maus';p.st='stun';p.t=1.6;p.trail=[];p.lock=this.time+.35;snd('quiek');return}
   if(p.st!=='stun'&&!(this.g&&this.g.calm)&&R()<.4){p.st='stun';p.t=1.3;snd(KIND[p.k].s);return}
   p.st='caught';p.t=1.35;p.held=0;p.next=false;snd('fang');if(this.g){this.count('catches',p);this.g.catches++;if(S.auto)this.af=Math.min(1.45,this.af*1.06)}}
- count(f,p){const g=this.g,d=g.delta[p?p.k0:this.on1[0]]??={ms:0,taps:0,catches:0};d[f]++}
+ count(f,p){const g=this.g,k=p?p.k0:this.on1[0],d=g.delta[k]??={ms:0,taps:0,catches:0},r=g.run;d[f]++;if(f==='catches')r.f++;else{const i=r.s/30|0;r.h++;g.hiebe++;r.b[i]=(r.b[i]||0)+1;if(r.h===1)r.e=r.s;r.z=r.s}}
  step(dt){this.dt=dt;this.time+=dt;const g=this.g;
-  if(g&&!g.over){g.t+=dt;g.idle+=dt;g.near+=dt;g.sw+=dt;g.vw=(g.vw||0)+dt;g.seg.ms+=dt*1000;if(g.seg.ms>=20000)abschnitt(g);
+  if(g&&!g.over){g.t+=dt;g.idle+=dt;g.near+=dt;g.sw+=dt;g.vw=(g.vw||0)+dt;g.seg.ms+=dt*1000;g.run.s+=dt;if((g.au+=dt)>15){g.au=0;sichern(g,false)}if(g.seg.ms>=20000)abschnitt(g);
    if(S.view==='mix'&&g.vw>(g.test?1e9:Math.min(45,g.change))){g.vw=0;this.raeumlich=!this.raeumlich;abschnitt(g)}
    const left=g.len-g.t;for(const k of this.on1)(g.delta[k]??={ms:0,taps:0,catches:0}).ms+=dt*1000;
    if(S.auto&&g.near>12){g.near=0;if(g.idle<25)this.af=Math.max(.6,this.af*.92)}
@@ -385,7 +408,7 @@ const TEMPO=[.75,1,1.3],PAUSE=[.7,1,1.45];
 const wert=(k,g)=>{const a=cur().stats[k]||{},b=g?.delta[k]||{};return{ms:(a.ms||0)+(b.ms||0),taps:(a.taps||0)+(b.taps||0)}};
 const rate=v=>(v.taps+1)/(v.ms/60000+.5);
 function waehle(pre,g){const v=[0,1,2].map(i=>wert(pre+i,g)),neu=v.findIndex(x=>x.ms<40000);if(R()<.25)return R()*3|0;if(neu>=0&&v.some(x=>x.ms>=40000))return neu;if(neu>=0)return 1;return v.reduce((b,x,i)=>rate(x)>rate(v[b])?i:b,0)}
-function abschnitt(g){if(g.seg&&g.idle<40)for(const k of g.seg.keys){const d=g.delta[k]??={ms:0,taps:0,catches:0};d.ms+=g.seg.ms;d.taps+=g.seg.taps}
+function abschnitt(g){if(g.seg&&g.idle<40&&g.run.h)for(const k of g.seg.keys){const d=g.delta[k]??={ms:0,taps:0,catches:0};d.ms+=g.seg.ms;d.taps+=g.seg.taps}
  const an=S.learn&&!g.test;g.t0=an?waehle('_t',g):1;g.w0=an?waehle('_w',g):1;const flach=!(d3(game)&&!game.raum?.aus);g.seg={ms:0,taps:0,keys:[...(an?['_t'+g.t0,'_w'+g.w0]:[]),flach?'_v2':'_v3']}}
 
 /* ---------- Runde ---------- */
@@ -393,19 +416,19 @@ let lock;
 let scr=0;const APPLE=/iPad|iPhone/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),APP=navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
 function begin(test){audio();demo.stop();scr=scrollY;$('menu').hidden=true;$('sure').hidden=true;game.down.clear();game.stroke=game.contact=null;$('play').hidden=false;$('end').hidden=true;document.body.style.overflow='hidden';
  const list=shuffle(test?Object.keys(KIND):S.prey);
- game.af=1;game.g={t:0,idle:0,near:0,sw:0,i:0,list,test,mix:S.mix&&!test,change:test?30:S.change,len:test?list.length*30:S.mins*60,delta:{},catches:0};
- game.sc=null;game.bg=null;game.fx=[];game.k=list[0];game.sc=S.scene!=='auto'?S.scene:test?(KIND[list[0]].bur?'bau':'wiese'):autoSc(S.mix?list:[list[0]]);game.ps=[];game.fit();game.raeumlich=R()<.5;abschnitt(game.g);game.fill(test?[list[0]]:cast(S.mix?list:[list[0]]));game.run();
+ game.af=1;game.g={t:0,idle:0,near:0,sw:0,i:0,list,test,mix:S.mix&&!test,change:test?30:S.change,len:test?list.length*30:S.mins*60,catches:0,hiebe:0};
+ game.sc=null;game.bg=null;game.fx=[];game.k=list[0];game.sc=S.scene!=='auto'?S.scene:test?(KIND[list[0]].bur?'bau':'wiese'):autoSc(S.mix?list:[list[0]]);game.ps=[];game.fit();game.raeumlich=R()<.5;neueRunde(game.g);abschnitt(game.g);wer();game.fill(test?[list[0]]:cast(S.mix?list:[list[0]]));game.run();
  $('tip').style.opacity=1;setTimeout(()=>$('tip').style.opacity=0,3500);
  if(!APPLE&&!APP)try{$('play').requestFullscreen?.({navigationUI:'hide'})?.catch(()=>{})}catch{}
  try{navigator.wakeLock?.request('screen').then(l=>lock=l,()=>{})}catch{}}
-function flush(){const g=game.g;if(!g||g.saved)return;abschnitt(g);g.saved=true;const d={};for(const k in g.delta)if(k[0]==='_'||g.delta[k].taps||g.delta[k].ms>15000)d[k]=g.delta[k];if(Object.values(d).some(v=>v.taps))addStats(S.cat,d)}
-function finish(){const g=game.g;g.over=true;flush();let taps=0;for(const k in g.delta)if(KIND[k])taps+=g.delta[k].taps;$('sum').textContent=taps?`${g.catches} gefangen, ${taps} Pfotenhiebe.`:'Diesmal nur beobachtet, ohne Pfotenhieb. Lauern gehört zur Jagd dazu.';$('end').hidden=false}
+function flush(){const g=game.g;if(!g||g.saved)return;abschnitt(g);g.saved=true;g.ok=sichern(g,true)}
+function finish(){const g=game.g;g.over=true;flush();const taps=g.hiebe;$('sum').textContent=taps?`${g.catches} gefangen, ${taps} Pfotenhiebe.`:'Diesmal nur beobachtet, ohne Pfotenhieb. Lauern gehört zur Jagd dazu.';if(g.ok)$('sum').textContent+=` Gespeichert bei ${cur().name}.`;$('end').hidden=false}
 function leave(){flush();game.stop();game.g=null;game.down.clear();$('menu').hidden=false;$('play').hidden=true;$('sure').hidden=true;document.body.style.overflow='';scrollTo(0,scr);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}try{lock?.release()}catch{}lock=null;if(!calm)demo.run();cats()}
 const holdB=(b,f)=>{let r=0;const stop=()=>{cancelAnimationFrame(r);r=0;b.style.setProperty('--h','0%')};b.addEventListener('pointerdown',e=>{e.preventDefault();stop();const t0=performance.now(),k=n=>{const q=(n-t0)/1500;b.style.setProperty('--h',clamp(q,0,1)*100+'%');if(q>=1){stop();f()}else r=requestAnimationFrame(k)};r=requestAnimationFrame(k)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,stop);b.addEventListener('keydown',e=>{if(e.key==='Enter')f()})};
 let sureT;holdB($('out'),()=>{$('sure').hidden=false;clearTimeout(sureT);sureT=setTimeout(()=>$('sure').hidden=true,4000)});$('sure').addEventListener('pointerup',leave);$('sure').onclick=e=>{if(!e.detail)leave()};holdB($('back'),leave);
 $('play').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 addEventListener('contextmenu',e=>{if(!$('play').hidden)e.preventDefault()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('play').hidden)leave()});
-document.addEventListener('visibilitychange',()=>{if(game.g&&!game.g.over)document.hidden?game.stop():game.run()});
+document.addEventListener('visibilitychange',()=>{if(game.g&&!game.g.over){if(document.hidden){game.stop();sichern(game.g,false)}else game.run()}});
 $('go').onclick=()=>begin(false);$('test').onclick=()=>begin(true);
 $('seh').onclick=e=>{catEye=!catEye;e.currentTarget.setAttribute('aria-pressed',catEye);if(demo.raum)demo.raum.bg=null;demo.paint();chips();if(!demo.on)demo.draw()};
 
@@ -429,26 +452,83 @@ chips();
 (async()=>{try{await lade('three.min.js');await lade('tiere3d.js');D3=Tier3D(C);chips();demoKind();if(calm){demo.q=[];demo.spawn(true);const p=demo.ps[0];if(p.st==='under'){for(let i=0;i<110;i++)demo.step(1/60)}demo.draw()}}catch(e){console.warn('3D nicht verfügbar',e)}})();
 const scenes=()=>$('scene').replaceChildren(...Object.keys(SCENE).map(k=>btn(SCENE[k].n,S.scene===k,()=>{S.scene=k;keep();scenes();demo.kind(demo.k,k);demo.fill([demo.k]);if(calm){demo.q=[];demo.spawn(true);demo.ps[0].in=1;demo.draw()}})));scenes();
 const views=()=>{$('view').replaceChildren(...[['3d','3D'],['2d','2D'],['mix','Im Wechsel']].map(([k,n])=>btn(n,S.view===k,()=>{S.view=k;keep();for(const z of[demo,game])if(z.raum&&!z.raum.verloren){z.raum.aus=false;z.raum.lang=0}views();chips();demoKind();if(calm){for(let i=0;i<110;i++)demo.step(1/60);demo.draw()}})));
- $('viewinfo').textContent={'3d':'Räumliche Tiere mit Fell, Licht und Schatten.','2d':'Flache Zeichnungen, klar und sparsam für ältere Geräte.','mix':'Wechselt während der Runde zwischen 3D und 2D. Unter „Lieblingsbeute“ siehst du, was besser ankommt.'}[S.view]};views();
+ $('viewinfo').textContent={'3d':'Räumliche Tiere mit Fell, Licht und Schatten.','2d':'Flache Zeichnungen, klar und sparsam für ältere Geräte.','mix':'Wechselt während der Runde zwischen 3D und 2D. Unter „Auswertung“ siehst du, was besser ankommt.'}[S.view]};views();
 const sides=()=>$('side').replaceChildren(...[['egal','Egal'],['oben','Oben'],['unten','Unten'],['links','Links'],['rechts','Rechts']].map(([k,n])=>btn(n,S.side===k,()=>{S.side=k;keep();sides()})));sides();
 [['speed','Tempo insgesamt',.3,2,.1,v=>Math.round(v*100)+' %','Wirkt zusätzlich auf alle Tiere. Ältere Katzen: eher 60 bis 80 %.'],['wait','Wartezeiten',.5,2,.1,v=>Math.round(v*100)+' %','Wie lange Beute still sitzt oder aus dem Loch guckt. Länger für gemütliche Katzen.'],['size','Größe',.6,1.8,.1,v=>Math.round(v*100)+' %','Auf dem Handy kleiner, auf dem Tablet etwa mausgroß.'],['mins','Dauer',1,15,1,v=>v+' min','Lieber öfter kurz als einmal lang.'],['change','Neue Beute alle',15,120,15,v=>v+' s','Nur bei „Nacheinander“.'],['vol','Lautstärke',0,100,5,v=>v?v+' %':'aus','Rascheln, Quieken, Piepen. Leise reicht Katzenohren.']].forEach(([k,n,a,b,s,f,h])=>{const l=document.createElement('label');l.className='sl';l.innerHTML=`<span>${n}</span><output></output><input type="range" id="r-${k}" min="${a}" max="${b}" step="${s}"><small>${h}</small>`;const i=l.querySelector('input'),o=l.querySelector('output');i.value=S[k];o.textContent=f(+S[k]);i.oninput=()=>{S[k]=+i.value;o.textContent=f(S[k]);keep();if(k==='vol'){audio();snd('quiek')}};$('set').append(l)});
 [['covers','Verstecke'],['flee','Beute flieht'],['learn','Auf die Katze abstimmen']].forEach(([k,n])=>$('tog').append(btn(n,S[k],b=>{S[k]=!S[k];b.setAttribute('aria-pressed',S[k]);keep();demo.paint();demoKind();if(calm)demo.draw()})));
 
-/* ---------- Katzen und Werte: lokal, auf diesem Gerät ---------- */
-let L=load('pj-cats',null)||[{id:'c1',name:'Meine Katze',stats:{},neu:true}];
+/* ---------- Katzenprofile ----------
+   Jede Katze: {id,name,stats,runs}. stats = Summen je Beute und Lernstufe, runs = einzelne Runden:
+   t Start, m Art, s Sekunden, h Hiebe, tr Treffer, f gefangen, e/z erster/letzter Hieb (s), b Hiebe je 30 s,
+   d Anteile je Beute (maus …), Tempo (_t), Pausen (_w), Darstellung (_v) als [ms, Hiebe, gefangen] */
+const MAXR=150,num0=v=>Number.isFinite(+v)?Math.max(0,+v):0;
+const rein=c=>{const st={},ok=k=>KIND[k]||/^_[twv]\d$/.test(k);for(const k in c.stats||{})if(ok(k))st[k]={ms:num0(c.stats[k].ms),taps:num0(c.stats[k].taps),catches:num0(c.stats[k].catches)};
+ const runs=(Array.isArray(c.runs)?c.runs:[]).filter(r=>r&&num0(r.t)).map(r=>{const d={};for(const k in r.d||{})if(ok(k)&&Array.isArray(r.d[k]))d[k]=[0,1,2].map(i=>num0(r.d[k][i]));return{t:num0(r.t),m:r.m==='test'?'test':'jagd',s:num0(r.s),h:num0(r.h),tr:num0(r.tr),f:num0(r.f),e:num0(r.e),z:num0(r.z),b:(Array.isArray(r.b)?r.b:[]).slice(0,60).map(num0),d}}).sort((a,b)=>a.t-b.t).slice(-MAXR);
+ return{id:String(c.id),name:String(c.name||'Katze').slice(0,24),stats:st,runs,...(c.neu?{neu:true}:{})}};
+let L=(load('pj-cats',null)||[{id:'c1',name:'Meine Katze',neu:true}]).map(rein);
 const cur=()=>L.find(c=>c.id===S.cat)||L[0];
-const merge=(st,d)=>{const o=JSON.parse(JSON.stringify(st||{}));for(const k in d){o[k]??={ms:0,taps:0,catches:0};for(const f in d[k])o[k][f]+=d[k][f]}return o};
-function addStats(id,d){const c=cur();if(!c)return;c.stats=merge(c.stats,d);store('pj-cats',L);}
-function cats(){const c=cur();S.cat=c.id;$('cats').replaceChildren(...L.map(k=>btn(k.name,k===c,()=>{S.cat=k.id;keep();cats()})));
- const r=Object.entries(c.stats).filter(([k,v])=>KIND[k]&&v.ms>=10000).map(([k,v])=>[KIND[k].n,v.taps/(v.ms/60000)]).sort((a,b)=>b[1]-a[1]),m=Math.max(1,...r.map(z=>z[1]));
- const v2=wert('_v2'),v3=wert('_v3'),zahl=v=>(v.taps/(v.ms/60000)).toLocaleString('de-DE',{maximumFractionDigits:1}),sum=[0,1,2].map(i=>wert('_t'+i)),ges=sum.reduce((a,v)=>a+v.ms,0),hie=sum.reduce((a,v)=>a+v.taps,0),top=p=>{const v=[0,1,2].map(i=>wert(p+i));return v.reduce((b,x,i)=>x.ms>=40000&&rate(x)>rate(v[b])?i:b,1)};
- const teil=[];if(ges>=240000&&hie>=15)teil.push(`Am häufigsten schlägt sie zu bei ${['ruhigerem','normalem','schnellerem'][top('_t')]} Tempo und ${['kurzen','normalen','langen'][top('_w')]} Wartezeiten.`);else if(S.learn)teil.push(hie?'Die App lernt noch, welches Tempo und welche Wartezeiten am besten ankommen.':'Mit „Auf die Katze abstimmen“ probiert die App Tempo und Wartezeiten aus und merkt sich, was ankommt.');
- if(v2.ms>=60000&&v3.ms>=60000)teil.push(`3D: ${zahl(v3)} Hiebe pro Minute, 2D: ${zahl(v2)}.`);$('stil').textContent=teil.join(' ');
- $('wipe').hidden=!r.length;$('wipe').textContent='Werte dieser Katze löschen';$('wipe').dataset.sure='';
- $('fav').replaceChildren(...(r.length?r.map(([n,v])=>{const d=document.createElement('div');d.innerHTML='<span></span><i></i><span></span>';d.children[0].textContent=n;d.children[1].style.width=v/m*100+'%';d.children[2].textContent=v.toLocaleString('de-DE',{maximumFractionDigits:1})+' / min';return d}):[Object.assign(document.createElement('p'),{textContent:'Noch keine Jagd aufgezeichnet. Nach der ersten Runde steht hier die Rangliste.'})]))}
+const merge=(st,d,v=1)=>{const o=JSON.parse(JSON.stringify(st||{}));for(const k in d){o[k]??={ms:0,taps:0,catches:0};for(const f in d[k])o[k][f]=Math.max(0,o[k][f]+v*d[k][f])}return o};
+const alsStats=d=>Object.fromEntries(Object.entries(d).map(([k,a])=>[k,{ms:a[0],taps:a[1],catches:a[2]}]));
+const mitRunden=(a,b)=>[...new Map([...a,...b].map(r=>[r.t,r])).values()].sort((x,y)=>x.t-y.t).slice(-MAXR);
+const ablegen=()=>{const ok=store('pj-cats',L);if(ok===false)melde('Achtung: Der Browser speichert gerade nichts. Privates Surfen ausschalten oder Speicher freigeben.');return ok};
+
+/* Während der Runde alle 15 s sichern, am Ende, beim Katzenwechsel und wenn die App in den Hintergrund geht */
+function neueRunde(g){g.delta={};g.au=0;g.run={t:Date.now(),m:g.test?'test':'jagd',s:0,h:0,tr:0,f:0,e:0,z:0,b:[],d:{}}}
+function sichern(g,schluss){const r=g?.run,c=cur();if(!r)return false;if(!r.h&&!(schluss&&r.s>=60))return false;
+ if(r.h){for(const k in g.delta){const v=g.delta[k],a=r.d[k]??=[0,0,0];a[0]+=v.ms;a[1]+=v.taps;a[2]+=v.catches}c.stats=merge(c.stats,g.delta);g.delta={}}
+ const runde=v=>Math.round(v),k=JSON.parse(JSON.stringify(r));k.s=runde(k.s);k.e=runde(k.e);k.z=runde(k.z);k.b=Array.from({length:Math.min(60,Math.ceil(r.s/30))},(_,i)=>r.b[i]||0);for(const x in k.d)k.d[x][0]=runde(k.d[x][0]);
+ c.runs=mitRunden(c.runs,[k]);const ok=ablegen();return ok!==false}
+function wechsel(id){const g=game.g;if(!g||g.over||id===S.cat)return;abschnitt(g);sichern(g,true);S.cat=id;keep();neueRunde(g);g.seg=null;abschnitt(g);wer()}
+let werT;const wer=()=>{$('wer').hidden=L.length<2;$('wer').textContent=cur().name;$('werl').hidden=true;$('werl').replaceChildren(...L.map(c=>{const b=btn(c.name,c===cur(),()=>{});b.addEventListener('pointerup',()=>{wechsel(c.id);wer()});b.addEventListener('keydown',e=>{if(e.key==='Enter'){wechsel(c.id);wer()}});return b}))};
+holdB($('wer'),()=>{$('werl').hidden=false;clearTimeout(werT);werT=setTimeout(()=>$('werl').hidden=true,6000)});
+addEventListener('pagehide',()=>{if(game.g&&!game.g.saved)sichern(game.g,false)});
+
+/* ---------- Auswertung ---------- */
+const de=(v,n=1)=>v.toLocaleString('de-DE',{maximumFractionDigits:n}),proMin=(h,s)=>s?h/(s/60):0,dauer=s=>s<60?`${Math.round(s)} s`:s<3600?`${de(s/60,s<600?1:0)} min`:`${de(s/3600)} h`;
+const tag=(t,lang)=>new Date(t).toLocaleString('de-DE',lang?{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const el2=(n,t,c)=>{const e=document.createElement(n);if(t!==undefined)e.textContent=t;if(c)e.className=c;return e};
+const mitte=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+let meldT;function melde(t){const m=$('meld');if(!m)return;m.textContent=t;clearTimeout(meldT);meldT=setTimeout(()=>m.textContent='',9000)}
+const liebling=c=>Object.entries(c.stats).filter(([k,v])=>KIND[k]&&v.ms>=10000).map(([k,v])=>({k,n:KIND[k].n,r:v.taps/(v.ms/60000),ms:v.ms,taps:v.taps,f:v.catches})).sort((a,b)=>b.r-a.r);
+const ZEIT=[['morgens',5,11],['tagsüber',11,17],['abends',17,23],['nachts',23,29]],zeitVon=t=>{let h=new Date(t).getHours();if(h<5)h+=24;return ZEIT.findIndex(z=>h>=z[1]&&h<z[2])};
+function erkenntnis(c){const w=k=>{const a=c.stats[k]||{};return{ms:a.ms||0,taps:a.taps||0}},T=[0,1,2].map(i=>w('_t'+i)),W=[0,1,2].map(i=>w('_w'+i)),ges=T.reduce((a,v)=>a+v.ms,0),hie=T.reduce((a,v)=>a+v.taps,0),klar=(v,n)=>{const a=v.map((x,i)=>({i,ms:x.ms,r:rate(x)})).filter(x=>x.ms>=60000).sort((x,y)=>y.r-x.r);return a.length>1&&a[0].r>=a[1].r*1.2?n[a[0].i]:null},o=[];
+ if(ges>=240000&&hie>=30){const t=klar(T,['ruhigerem','normalem','schnellerem']),p=klar(W,['kurzen','normalen','langen']);o.push(t||p?`Schlägt am häufigsten zu bei ${[t&&t+' Tempo',p&&p+' Wartezeiten'].filter(Boolean).join(' und ')}.`:'Bei Tempo und Wartezeiten gibt es bisher keinen klaren Favoriten.')}
+ const v2=w('_v2'),v3=w('_v3');if(v2.ms>=60000&&v3.ms>=60000)o.push(`3D bringt ${de(v3.taps/(v3.ms/60000))} Hiebe pro Minute, 2D ${de(v2.taps/(v2.ms/60000))}.`);
+ const a=c.runs.filter(r=>r.h);if(a.length>=3)o.push(`Der letzte Hieb kommt meist nach etwa ${dauer(mitte(a.map(r=>r.z)))}, der erste nach ${dauer(mitte(a.map(r=>r.e)))}.`);
+ const z=ZEIT.map((x,i)=>{const r=c.runs.filter(q=>zeitVon(q.t)===i);return{n:r.length,v:proMin(r.reduce((s,q)=>s+q.h,0),r.reduce((s,q)=>s+q.s,0)),t:x[0]}}).filter(x=>x.n>=2).sort((x,y)=>y.v-x.v);if(z.length>1&&z[0].v>=z[1].v*1.2)o.push(`Am aktivsten ist sie bisher ${z[0].t}.`);
+ return o}
+let alle=false,zeig=null;
+function cats(){const c=cur();S.cat=c.id;$('cats').replaceChildren(...L.map(k=>btn(k.name,k===c,()=>{S.cat=k.id;zeig=null;alle=false;keep();cats()})));
+ $('ah').textContent='Auswertung: '+c.name;const R0=c.runs,fav=liebling(c),s=R0.reduce((a,r)=>a+r.s,0),h=R0.reduce((a,r)=>a+r.h,0),tr=R0.reduce((a,r)=>a+r.tr,0),f=R0.reduce((a,r)=>a+r.f,0);
+ $('aus').hidden=!R0.length&&!fav.length;$('leer').hidden=!$('aus').hidden;$('mitR').hidden=!R0.length;
+ $('kz').replaceChildren(...[[de(R0.length,0),R0.length===1?'Runde':'Runden'],[dauer(s),'gespielt'],[de(proMin(h,R0.reduce((a,r)=>a+(r.h?r.s:0),0))),'Hiebe pro Minute'],[h?Math.round(tr/h*100)+' %':'–','der Hiebe treffen'],[de(f,0),'gefangen']].map(([a,b])=>{const d=el2('div');d.append(el2('b',a),el2('span',b));return d}));
+ const V=R0.slice(-20),mx=Math.max(1,...V.map(r=>proMin(r.h,r.s))),info=r=>{$('vinfo').textContent=`${tag(r.t)} Uhr, ${r.m==='test'?'Vorliebentest':'Jagd'}: ${de(proMin(r.h,r.s))} Hiebe pro Minute, ${r.h} Hiebe in ${dauer(r.s)}, ${r.f} gefangen`};
+ $('verlauf').replaceChildren(...V.map(r=>{const b=el2('button'),i=el2('i'),v=proMin(r.h,r.s);b.type='button';b.setAttribute('aria-label',`${tag(r.t)}: ${de(v)} Hiebe pro Minute`);i.style.height=v/mx*100+'%';if(v===mx&&r===V.find(q=>proMin(q.h,q.s)===mx))i.append(el2('span',de(v)));b.append(i);const an=()=>{for(const x of $('verlauf').children)x.removeAttribute('aria-current');b.setAttribute('aria-current','true');info(r)};b.onclick=an;b.onfocus=an;b.onpointerenter=an;return b}));
+ if(V.length){$('verlauf').lastChild.setAttribute('aria-current','true');info(V.at(-1))}
+ const m=Math.max(.1,...fav.map(z=>z.r));$('fav').replaceChildren(...fav.map(z=>{const d=el2('div'),i=el2('i');i.style.width=z.r/m*100+'%';d.append(el2('span',z.n),i,el2('span',de(z.r)+' / min'));return d}));
+ const e=erkenntnis(c);$('stil').replaceChildren(...(e.length?e:['Noch zu wenig Daten für ein Urteil. Nach etwa drei Runden steht hier, was am besten ankommt.']).map(t=>el2('li',t)));
+ const liste=[...R0].reverse(),sicht=alle?liste:liste.slice(0,6);$('runden').replaceChildren(...sicht.map(r=>{const w=el2('div'),b=btn('',zeig===r.t,()=>{zeig=zeig===r.t?null:r.t;cats()});b.setAttribute('aria-expanded',zeig===r.t);b.removeAttribute('aria-pressed');b.append(el2('span',tag(r.t)),el2('span',r.h?`${r.h} Hiebe`:'nur beobachtet'),el2('span',dauer(r.s)));w.append(b);
+  if(zeig===r.t){const q=el2('div',undefined,'mehr'),arten=Object.entries(r.d).filter(([k])=>KIND[k]).sort((x,y)=>y[1][1]-x[1][1]).map(([k,a])=>`${KIND[k].n} ${a[1]}`).join(', ');q.append(el2('p',r.h?`${r.m==='test'?'Vorliebentest. ':''}${Math.round(r.tr/r.h*100)} % getroffen, ${r.f} gefangen. Hiebe je Beute: ${arten||'keine'}.`:'Kein Pfotenhieb. Diese Runde fließt nicht in die Rangliste ein.'));const z=el2('div',undefined,'row');for(const o of L)if(o!==c)z.append(btn('War '+o.name,null,()=>{nimm(c,r);gib(o,r);ablegen();zeig=null;cats();melde('Runde zu '+o.name+' verschoben.')}));const x=btn('Runde löschen',null,()=>{if(!x.dataset.ja){x.dataset.ja=1;x.textContent='Wirklich löschen?';return}nimm(c,r);ablegen();zeig=null;cats()});z.append(x);q.append(z);w.append(q)}return w}));
+ $('mehrR').hidden=liste.length<=6;$('mehrR').textContent=alle?'Weniger anzeigen':`Alle ${liste.length} Runden anzeigen`;
+ $('wipe').hidden=!R0.length&&!fav.length;$('wipe').textContent='Werte löschen';$('wipe').dataset.sure='';$('weg').hidden=L.length<2;$('weg').textContent='Katze entfernen';$('weg').dataset.sure=''}
+const nimm=(c,r)=>{c.runs=c.runs.filter(q=>q.t!==r.t);if(r.h)c.stats=merge(c.stats,alsStats(r.d),-1)},gib=(c,r)=>{c.runs=mitRunden(c.runs,[r]);if(r.h)c.stats=merge(c.stats,alsStats(r.d))};
 cats();
-$('add').onsubmit=e=>{e.preventDefault();const n=$('catname').value.trim();if(!n)return;const o=L.length===1&&L[0].name==='Meine Katze'?L[0]:null;let c=o;if(o)o.name=n;else{c={id:'c'+Date.now().toString(36),name:n,stats:{},neu:true};L.push(c)}S.cat=c.id;$('catname').value='';keep();store('pj-cats',L);cats();};
-$('wipe').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich löschen? Nochmal tippen';return}const c=cur();c.stats={};store('pj-cats',L);cats();};
+$('mehrR').onclick=()=>{alle=!alle;cats()};
+let umb=false;const formT=()=>{$('addb').textContent=umb?'Umbenennen':'Hinzufügen'};
+$('add').onsubmit=e=>{e.preventDefault();const n=$('catname').value.trim();if(!n)return;let c;if(umb||(L.length===1&&L[0].name==='Meine Katze')){c=cur();c.name=n}else{c={id:'c'+Date.now().toString(36),name:n,stats:{},runs:[],neu:true};L.push(c)}umb=false;formT();S.cat=c.id;$('catname').value='';$('catname').blur();keep();ablegen();cats();};
+$('umb').onclick=()=>{umb=true;formT();$('catname').value=cur().name;$('catname').focus();$('add').scrollIntoView({block:'center'})};
+const sicher=(b,t,f)=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure='1';b.textContent=t;return}f()};
+sicher($('wipe'),'Wirklich alle Werte löschen?',()=>{const c=cur();c.stats={};c.runs=[];ablegen();cats();});
+sicher($('weg'),'Wirklich samt Werten entfernen?',()=>{const c=cur();L=L.filter(x=>x!==c);S.cat=L[0].id;keep();ablegen();cats();});
+
+/* Text zum Weitergeben und Sicherungsdatei */
+function bericht(){const o=[`Pfotenjagd, Auswertung vom ${tag(Date.now(),true)}`];for(const c of L){const f=liebling(c),w=(p,n)=>n.map((x,i)=>{const v=c.stats[p[i]];return v&&v.ms>=1000?`${x} ${de(v.taps/(v.ms/60000))}/min (${dauer(v.ms/1000)})`:null}).filter(Boolean).join(', ')||'keine Daten';o.push('',`== ${c.name} ==`,...erkenntnis(c),'Beute: '+(f.map(z=>`${z.n} ${de(z.r)}/min (${dauer(z.ms/1000)}, ${z.taps} Hiebe, ${z.f} gefangen)`).join(', ')||'keine Daten'),'Tempo: '+w(['_t0','_t1','_t2'],['ruhiger','normal','schneller']),'Wartezeiten: '+w(['_w0','_w1','_w2'],['kurz','normal','lang']),'Darstellung: '+w(['_v3','_v2'],['3D','2D']),'Runden (Start; Art; Sekunden; Hiebe; Treffer; gefangen; erster Hieb s; letzter Hieb s; Hiebe je 30 s; Hiebe je Beute):',...c.runs.slice(-40).map(r=>[tag(r.t,true),r.m,r.s,r.h,r.tr,r.f,r.e,r.z,r.b.join(' '),Object.entries(r.d).filter(([k])=>KIND[k]).map(([k,a])=>`${KIND[k].n} ${a[1]}`).join(' ')].join('; ')))}return o.join('\n')}
+$('kop').onclick=async()=>{const t=bericht();try{await navigator.clipboard.writeText(t);melde('Auswertung kopiert. Jetzt einfach in den Chat einfügen.')}catch{const a=$('txt');a.hidden=false;a.value=t;a.focus();a.select();melde('Bitte den markierten Text kopieren.')}};
+$('sic').hidden=$('lad').hidden=!!window.claude;
+$('sic').onclick=async()=>{const d=new Date(),f=new File([JSON.stringify({app:'pfotenjagd',v:1,cats:L})],`pfotenjagd-sicherung-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`,{type:'application/json'});try{if(APPLE&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);melde('Sicherung gespeichert.')};
+$('lad').onclick=()=>$('datei').click();
+$('datei').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='pfotenjagd'||!Array.isArray(j.cats))throw 0;let n=0;for(const x of j.cats.map(rein)){const c=L.find(q=>q.id===x.id&&(q.id!=='c1'||q.name===x.name||!q.runs.length));if(c&&(c.runs.length||Object.keys(c.stats).length)){for(const r of x.runs)if(!c.runs.some(q=>q.t===r.t)){gib(c,r);n++}}else{n+=x.runs.length;if(c)Object.assign(c,x);else{if(L.some(q=>q.id===x.id))x.id='c'+Date.now().toString(36)+n;L.push(x)}}}
+ if(L.length>1)L=L.filter(c=>!(c.name==='Meine Katze'&&!c.runs.length&&!Object.keys(c.stats).length));ablegen();cats();melde(`Sicherung geladen: ${n} ${n===1?'Runde':'Runden'} ergänzt.`)}catch{melde('Diese Datei ist keine Pfotenjagd-Sicherung.')}};
 window.pj={game};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
