@@ -16,3 +16,8 @@ Beim ersten Start legt man seine Katzen an (Foto, Name, Alter). Fotos, Werte und
 ## 3D-Darstellung
 
 `tiere3d.js` zeichnet die Tiere räumlich mit `three.min.js` (Three.js r160, MIT-Lizenz). Ohne WebGL oder auf langsamen Geräten zeigt die App automatisch die flache Zeichnung aus `index.html`.
+
+
+## Fenster-Spiel
+
+`fenster.js` enthält die vier Aussichten (Waldlichtung, Korallenriff, Robbenbecken, Terrarium) mit Blick auf Augenhöhe. Neue Aussicht: Eintrag in `SZENEN`, neues Tier: Körper in `BAU`, Verhalten in `ART`.
