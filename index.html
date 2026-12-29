@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Pfotenjagd">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
 /* Schriften: Grandstander und Nunito Sans, SIL Open Font License 1.1 (openfontlicense.org) */
@@ -172,6 +172,10 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr
 </main>
 
 <style>
+html,body{touch-action:pan-y;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}button,summary,label{touch-action:manipulation}input,textarea,select{-webkit-user-select:text;user-select:text}
+#sperre{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:22px;padding:24px;text-align:center;background:#0b1026f2;color:#fff4c4;touch-action:none}#sperre[hidden]{display:none}#sperre h2{margin:0;font-size:clamp(30px,6vw,46px)}#sperre p{margin:0;max-width:440px}
+#auf{min-height:84px;padding:0 34px;font-size:24px;color:#14204f;background:linear-gradient(90deg,#fff4c4 var(--h,0%),#ffd32b 0);touch-action:none}
 #play{position:fixed;inset:0;background:#0b1026;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;z-index:9}
 #play canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .hold{position:absolute;touch-action:none}
@@ -185,6 +189,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr
 #end h2{font-size:clamp(34px,7vw,56px)}#end p{margin:0;max-width:40ch}
 #back{position:static;min-height:76px;font-size:24px;padding-inline:32px;background:linear-gradient(90deg,#fff var(--h,0%),#ffd32b 0);color:#14204f}
 </style>
+<div id="sperre" hidden><h2>Pfoten erkannt</h2><p>Das Menü ist gesperrt, damit nichts verstellt wird.</p><button id="auf" class="hold">Zum Entsperren gedrückt halten</button></div>
 <div id="play" hidden><canvas id="game"></canvas>
 <button id="out" class="hold" aria-label="Beenden, gedrückt halten"><svg viewBox="0 0 42 42" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M15 15l12 12M27 15L15 27"/></svg></button>
 <button id="wer" class="hold" aria-label="Katze wechseln, gedrückt halten"></button><div id="werl" hidden></div>
@@ -550,7 +555,21 @@ function flush(){const g=game.g;if(!g||g.saved)return;abschnitt(g);g.saved=true;
 function finish(){const g=game.g;g.over=true;flush();const taps=g.hiebe;$('sum').textContent=taps?`${g.catches} mal erwischt, ${taps} Pfotenhiebe.`:'Diesmal nur beobachtet, ohne Pfotenhieb. Lauern gehört zur Jagd dazu.';if(g.ok)$('sum').textContent+=` Gespeichert bei ${cur().name}.`;$('end').hidden=false}
 function leave(){const nachTest=game.g?.test;flush();game.stop();game.g=null;game.down.clear();$('menu').hidden=false;$('play').hidden=true;$('sure').hidden=true;document.body.style.overflow='';scrollTo(0,scr);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}try{lock?.release()}catch{}lock=null;cats();zeige(nachTest?'erg':'start')}
 const holdB=(b,f)=>{let r=0;const stop=()=>{cancelAnimationFrame(r);r=0;b.style.setProperty('--h','0%')};b.addEventListener('pointerdown',e=>{e.preventDefault();stop();const t0=performance.now(),k=n=>{const q=(n-t0)/1500;b.style.setProperty('--h',clamp(q,0,1)*100+'%');if(q>=1){stop();f()}else r=requestAnimationFrame(k)};r=requestAnimationFrame(k)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,stop);b.addEventListener('keydown',e=>{if(e.key==='Enter')f()})};
-let sureT,tipT;holdB($('out'),()=>{$('sure').hidden=false;clearTimeout(sureT);sureT=setTimeout(()=>$('sure').hidden=true,4000)});$('sure').addEventListener('pointerup',leave);$('sure').onclick=e=>{if(!e.detail)leave()};holdB($('back'),leave);
+/* ---------- Pfotenschutz ----------
+   iPads zoomen bei mehreren Berührungen, auch wenn die Seite es untersagt: Gesten werden deshalb zusätzlich abgefangen */
+for(const n of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchstart',e=>{if(e.touches.length>1&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if((e.touches.length>1||(e.scale!==undefined&&e.scale!==1)||!$('play').hidden)&&e.cancelable)e.preventDefault()},{passive:false});
+{let l=0,lx=0,ly=0;document.addEventListener('touchend',e=>{const o=e.changedTouches[0],n=Date.now();if(n-l<320&&Math.hypot(o.clientX-lx,o.clientY-ly)<50&&e.cancelable&&!e.target.closest('button,input,select,summary,label,a'))e.preventDefault();l=n;lx=o.clientX;ly=o.clientY},{passive:false})}
+document.addEventListener('contextmenu',e=>e.preventDefault());
+// hängt doch einmal ein Zoom fest, setzt das erneute Setzen des Viewports ihn zurück
+const entzoom=()=>{const v=visualViewport;if(!v||Math.abs(v.scale-1)<.02)return;const m=document.querySelector('meta[name=viewport]');if(!m)return;const c=m.content;m.content=c.replace('initial-scale=1','initial-scale=1.0001');setTimeout(()=>{m.content=c},60)};
+visualViewport?.addEventListener('resize',()=>{clearTimeout(entzoom.t);entzoom.t=setTimeout(entzoom,350)});addEventListener('pageshow',entzoom);document.addEventListener('visibilitychange',()=>{if(!document.hidden)entzoom()});
+// Menü: drei Berührungen zugleich oder fünf schnelle an verschiedenen Stellen sind Pfoten, keine Finger
+{const T=new Set();let H=[];const los=e=>T.delete(e.pointerId);for(const n of['pointerup','pointercancel'])addEventListener(n,los,true);
+addEventListener('pointerdown',e=>{if(!$('play').hidden){T.clear();H=[];return}if(!$('sperre').hidden||e.pointerType==='mouse')return;T.add(e.pointerId);const n=Date.now();H=H.filter(h=>n-h.t<1100);H.push({x:e.clientX,y:e.clientY,t:n});const w=Math.max(...H.map(h=>h.x))-Math.min(...H.map(h=>h.x)),h=Math.max(...H.map(h=>h.y))-Math.min(...H.map(h=>h.y));if(T.size>=3||(H.length>=5&&Math.hypot(w,h)>140)){e.preventDefault();e.stopPropagation();T.clear();H=[];document.activeElement?.blur?.();$('sperre').hidden=false}},true);
+addEventListener('click',e=>{if(!$('sperre').hidden&&!e.target.closest('#sperre')){e.preventDefault();e.stopPropagation()}},true)}
+let sureT,tipT;holdB($('out'),()=>{$('sure').hidden=false;clearTimeout(sureT);sureT=setTimeout(()=>$('sure').hidden=true,4000)});$('sure').addEventListener('pointerup',leave);$('sure').onclick=e=>{if(!e.detail)leave()};holdB($('back'),leave);holdB($('auf'),()=>{$('sperre').hidden=true});
 $('play').addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 addEventListener('contextmenu',e=>{if(!$('play').hidden)e.preventDefault()});addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('play').hidden)leave()});
 document.addEventListener('visibilitychange',()=>{if(game.g&&!game.g.over){if(document.hidden){game.stop();sichern(game.g,false)}else game.run()}});
