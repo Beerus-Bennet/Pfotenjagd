@@ -735,7 +735,7 @@ $('lad').onclick=()=>$('datei').click();
 $('datei').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!=='pfotenjagd'||!Array.isArray(j.cats))throw 0;let n=0;for(const x of j.cats.map(rein)){const c=L.find(q=>q.id===x.id&&(q.id!=='c1'||q.name===x.name||!q.runs.length));if(c&&x.bild&&!c.bild)c.bild=x.bild;if(c&&x.alter!==undefined&&c.alter===undefined){c.alter=x.alter;c.seit=x.seit}if(c&&(c.runs.length||Object.keys(c.stats).length)){for(const r of x.runs)if(!c.runs.some(q=>q.t===r.t)){gib(c,r);n++}}else{n+=x.runs.length;if(c)Object.assign(c,x);else{if(L.some(q=>q.id===x.id))x.id='c'+Date.now().toString(36)+n;L.push(x)}}}
  if(L.length>1)L=L.filter(c=>!(c.name==='Meine Katze'&&!c.runs.length&&!Object.keys(c.stats).length));ablegen();cats();if(erst&&!braucht()){erst=false;S.cat=L[0].id;keep();zeige('start')}melde(`Sicherung geladen: ${n} ${n===1?'Runde':'Runden'} ergänzt.`)}catch{melde('Diese Datei ist keine Pfotenjagd-Sicherung.')}};
 if(braucht()){erst=true;profil(L[0])}else{const h=location.hash.slice(1);zeige(h===WORT.einst?'einst':h===WORT.erg?'erg':'start',true)}
-window.pj={game,demo};
+window.pj={game,demo,get ton(){return{ac,master,still,kul}}};
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
