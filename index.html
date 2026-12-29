@@ -410,13 +410,14 @@ class Stage{
  anfang(){const g=this.g;return!this.demo&&g&&!g.test&&g.t>3?this.pause()*.5:0}
  sichtbar(p){return p.st!=='under'&&p.st!=='lauer'&&p.st!=='gone'&&(p.drin||p.bur)}
  // getroffen: ab ins nächste Loch, ohne Loch aus dem Bild
- heim(p){const K=KIND[p.k],L=this.lying(),c=this.contact,q=h=>Math.hypot(h.x-p.x,h.y-p.y)/p.u+(L.some(o=>Math.hypot(o.x-h.x,o.y-h.y)<p.u)?4:0)+(c&&Math.hypot(c.x-h.x,c.y-h.y)<p.u*1.2?2:0)+(this.ps.some(z=>z!==p&&(z.hole===h||z.nest===h))?3:0),H=p.bur?[...this.holes]:[],V=K.fly||K.tot||p.k==='schnur'||p.k==='licht'?[]:this.cov.filter(o=>o!==p.nest&&p.u<o.r*(o.art==='laub'||o.art==='pilz'?1.35:1.75)),
+ heim(p){if(p.gast){p.st='weg';p.t=9;p.wurf=null;p.ruhig=0;return}const K=KIND[p.k],L=this.lying(),c=this.contact,q=h=>Math.hypot(h.x-p.x,h.y-p.y)/p.u+(L.some(o=>Math.hypot(o.x-h.x,o.y-h.y)<p.u)?4:0)+(c&&Math.hypot(c.x-h.x,c.y-h.y)<p.u*1.2?2:0)+(this.ps.some(z=>z!==p&&(z.hole===h||z.nest===h))?3:0),H=p.bur?[...this.holes]:[],V=K.fly||K.flucht||K.tot||p.k==='schnur'||p.k==='licht'?[]:this.cov.filter(o=>o!==p.nest&&p.u<o.r*(o.art==='laub'||o.art==='pilz'?1.35:1.75)),
    z=[...H,...V].map(h=>({h,q:q(h)+R()*1.4})).sort((a,b)=>a.q-b.q)[0];
-  if(z&&!z.h.art){p.nest=null;this.bolt(p,p.x,p.y,z.h);p.fast=2;p.scheu=2}else if(z&&R()<.85){p.nest=z.h;p.hide=p.lure=null;p.st='flee';p.tx=z.h.x;p.ty=z.h.y;p.t=6;p.clip=null;p.wait=0}else{p.nest=null;this.weg(p);p.ruhig=0;p.wieder=1}}
+  if(z&&!z.h.art){p.nest=null;const w=p.plan=pick(['direkt','haken','weit'].filter(q=>q!==p.plan)),fern=w==='weit'?H.filter(h=>Math.hypot(h.x-p.x,h.y-p.y)>p.u*2&&!this.ps.some(o=>o!==p&&o.hole===h)).sort((a,b)=>q(b)-q(a))[0]:null;this.bolt(p,p.x,p.y,fern||z.h);p.fast=2;p.scheu=2;
+   if(w==='haken'){let b=null,m=-1e9;for(let i=0;i<16;i++){const n=R()*TAU,d=p.u*rnd(1.3,2.4),x=clamp(p.x+Math.cos(n)*d,p.u*.8,this.W-p.u*.8),y=clamp(p.y+Math.sin(n)*d,p.u*.8,this.H-p.u*.8),e=Math.min(2,(c?Math.hypot(x-c.x,y-c.y):p.u*2)/p.u)*1.5+Math.min(1.3,...this.hind().map(o=>Math.hypot(o.x-x,o.y-y)/p.u))*2-Math.abs(wd(n,p.a))*.5;if(e>m){m=e;b=[x,y]}}p.via=b}}else if(z&&R()<.85){p.nest=z.h;p.hide=p.lure=null;p.st='flee';p.tx=z.h.x;p.ty=z.h.y;p.t=6;p.clip=null;p.wait=0}else{p.nest=null;this.weg(p);p.ruhig=0;p.wieder=1}}
  haken(p,d){return d>p.u*1.6&&(p.k==='hase'||p.k==='maus'||p.k==='hamster'||p.k==='schabe')?(Math.sin(this.time*(p.k==='schabe'?17:11)+p.seed)>0?.6:-.6):0}
  // unter dem Versteck: still lauern, dann vorsichtig hervorlugen
  versteck(p,dt){const o=p.nest,u=p.u;p.t-=dt;p.v=0;p.z=0;p.hub=0;p.mv=0;p.geste=0;p.ph+=dt*2;p.luft=false;if(!o){p.st='rest';p.t=.5;return}
-  if(p.st==='lauer'){p.x+=(o.x-p.x)*Math.min(1,dt*9);p.y+=(o.y-p.y)*Math.min(1,dt*9);p.heim=0;if(p.t<.55&&!p.cue){p.cue=1;o.sh=.4;snd('raschel')}
+  if(p.st==='lauer'){p.x+=(o.x-p.x)*Math.min(1,dt*9);p.y+=(o.y-p.y)*Math.min(1,dt*9);p.heim=0;if(p.t<2.6&&p.t>.8&&(p.unr=(p.unr??.4)-dt)<0){p.unr=rnd(.5,.9);o.sh=.22;if(R()<.4)snd('raschel')}if(p.t<.55&&!p.cue){p.cue=1;o.sh=.4;snd('raschel')}
    if(p.t<=0){const c=this.contact,M=Math.atan2(this.H/2-o.y,this.W/2-o.x);p.st='lug';p.re=1;p.e=0;p.a=M+rnd(-1,1);if(c&&this.time-c.t<20){const w=Math.atan2(c.y-o.y,c.x-o.x);if(Math.abs(wd(p.a,w))<.7)p.a=w+pick([-1,1])*rnd(.9,1.5)}if(o.art==='stamm'||o.art==='karton'){const A=[o.a,o.a+Math.PI].sort((q,w)=>Math.abs(wd(p.a,q))-Math.abs(wd(p.a,w))),I=q=>{const x=o.x+Math.cos(q)*o.r*1.7,y=o.y+Math.sin(q)*o.r*1.7;return x>0&&y>0&&x<this.W&&y<this.H};p.a=I(A[0])||!I(A[1])?A[0]:A[1]}p.a=wd(p.a,0);p.hold=rnd(1.1,2.4)*this.lass(1.5);p.lk=.4}}
   else{const E=o.r*(o.art==='stamm'?1.02:.96)-u*.1;p.e=clamp(p.e+dt*u*(p.re>0?.75:p.heim?6:1.6)*p.re,0,E);p.x=o.x+Math.cos(p.a)*p.e;p.y=o.y+Math.sin(p.a)*p.e;if((p.lk-=dt)<0){p.lk=rnd(.35,.9);p.kz=p.re>0?rnd(-.8,.8):0}
    if(p.re>0&&p.e>=E&&(p.hold-=dt)<0){if(R()<.35&&!(this.g&&this.g.calm))p.re=-1;else{p.nest=null;p.cue=0;p.kz=0;if(p.bur&&this.holes.length)this.bolt(p);else this.aim(p)}}
@@ -434,11 +435,16 @@ class Stage{
  bolt(p,fx,fy,ziel){p.clip=null;p.hole=ziel||this.burrow(p,fx,fy);p.ziel=null;p.st='run';p.t=9;p.wait=0;p.kz=0;p.via=null;p.fast=fx!==undefined?1.5:this.lass(.62);
   if(fx===undefined&&!p.geht&&R()<.85){let bs=-1;for(let i=0;i<14;i++){const [x,y]=this.frei(p,rnd(p.u*.8,this.W-p.u*.8),rnd(p.u*.8,this.H-p.u*.8)),q=Math.min(2.2,...this.holes.map(h=>Math.hypot(h.x-x,h.y-y)/p.u))+Math.min(3,Math.hypot(x-p.x,y-p.y)/p.u)*.7+R()-this.lying().filter(o=>Math.hypot(o.x-x,o.y-y)<p.u*2).length*2;if(q>bs){bs=q;p.via=[x,y]}}}}
  duck(p,fx,fy,t){p.st='duck';p.ziel=null;p.nach={fx,fy,t}}
- unten(p){const n=p.nach||{};p.nach=null;if(p.geht){p.st='gone';return}p.st='under';p.clip=null;p.cue=0;p.v=0;p.t=n.t??this.pause();p.heim=0;if(R()<.85||n.fx!==undefined)p.hole=this.burrow(p,n.fx,n.fy);p.x=p.hole.x;p.y=p.hole.y}
+ unten(p){const n=p.nach||{};p.nach=null;if(p.geht){p.st='gone';return}p.st='under';p.clip=null;p.cue=0;p.v=0;p.t=n.t??this.pause();const war=p.heim&&!this.demo&&!(this.g&&(this.g.test||this.g.calm)),v=p.hole;p.heim=0;p.gang2=null;p.unr=rnd(.6,1.4);if(R()<.85||n.fx!==undefined||war)p.hole=this.burrow(p,n.fx,n.fy);p.x=p.hole.x;p.y=p.hole.y;
+  if(war){if(p.hole!==v&&R()<.6){const T=clamp(Math.hypot(p.hole.x-v.x,p.hole.y-v.y)/(p.u*1.5),1,3.2);p.gang2={x0:v.x,y0:v.y,x1:p.hole.x,y1:p.hole.y,t:-rnd(.5,1.1),T,b:rnd(-.7,.7)};p.t=T+rnd(1.8,3.2)}else if(R()<.5)p.t=Math.min(p.t,rnd(2.2,4))}}
+ // Ort des wandernden Hügels
+ huegel(p){const w=p.gang2;if(!w||w.t<0||w.t>w.T)return null;const k=w.t/w.T,b=Math.sin(k*Math.PI)*w.b*p.u;const dx=w.x1-w.x0,dy=w.y1-w.y0,l=Math.hypot(dx,dy)||1;return[w.x0+dx*k-dy/l*b,w.y0+dy*k+dx/l*b]}
  // Drehbuch fürs Rausgucken: [wie weit, wie lange]. Wechselt, damit es nicht vorhersehbar wird
  script(p){const calm=this.g&&this.g.calm,o=['zart','zögern','frech','finte'].filter(x=>x!==p.last&&!(calm&&x==='finte')),k=p.last=pick(o);
   p.end=k==='finte'?'duck':'run';p.steps=k==='zart'?[[.36,rnd(.35,.7)],[.6,rnd(.5,.9)],[.82,rnd(.8,1.3)]]:k==='zögern'?[[.5,rnd(.35,.6)],[.14,rnd(.25,.45)],[.8,rnd(.9,1.4)]]:k==='frech'?[[.82,rnd(.9,1.4)]]:[[.45,rnd(.4,.8)],[.75,rnd(.7,1.1)]]}
  dig(p,dt,mul){const u=p.u,h=p.hole,K=KIND[p.k],krume=(n,k)=>{for(let i=0;i<n;i++)this.fx.push({t:0,x:h.x,y:h.y,vx:rnd(-1,1)*u*k,vy:rnd(-1,1)*u*k,r:rnd(.03,.065)*u,q:'#a08a5e'})};p.t-=dt;p.ph+=dt*2.2;p.mv=0;p.hub=0;p.z=0;
+  if(p.st==='under'&&!this.demo){const w=p.gang2;if(w){w.t+=dt;const q=this.huegel(p);if(q&&!this.holes.some(o=>Math.hypot(o.x-q[0],o.y-q[1])<u*.5)&&(w.n=(w.n||0)-dt)<0){w.n=.07;for(let i=0;i<3;i++)this.fx.push({t:-.35,x:q[0]+rnd(-.13,.13)*u,y:q[1]+rnd(-.13,.13)*u,vx:rnd(-1,1)*u*.35,vy:rnd(-1,1)*u*.35,r:rnd(.06,.13)*u,q:pick(['#a08a5e','#8a744a','#b59d6c'])});if((w.s=(w.s||0)-.07)<0){w.s=.55;snd('raschel')}}if(w.t>w.T)p.gang2=null}
+   else if(p.t<2.4&&p.t>.5&&(p.unr-=dt)<0){p.unr=.22+p.t*.22;krume(2,.9);if(R()<.35)snd('raschel')}}
   if(p.st==='under'){if(p.t<.42&&!p.cue){p.cue=1;krume(5,1.7);if(R()<.6)snd('raschel')}
    if(p.t<=0){p.st='peek';p.e=-.6;p.base=Math.atan2(this.H/2-h.y,this.W/2-h.x)+rnd(-.8,.8);p.hold=0;p.look=0;p.dreh=0;p.lk=.5;p.ziel=null;this.script(p);p.sch=0;if(p.scheu>0&&!(this.g&&(this.g.test||this.g.calm))){p.scheu--;p.sch=1;p.steps=[[rnd(.2,.4),rnd(.35,.8)]];p.end='duck'}if(R()<.4)snd(K.s)}}
   if(p.st==='peek'||p.st==='duck'){
@@ -451,11 +457,11 @@ class Stage{
    p.dreh+=((p.look||0)-p.dreh)*Math.min(1,dt*13);p.kz=p.dreh*.75;p.a=wd(p.base+p.dreh*.25,0);const o=(p.e*1.05-.66)*u;p.x=h.x+Math.cos(p.a)*o;p.y=h.y+Math.sin(p.a)*o;p.clip={h,a:p.a,s:1}}
   else if(p.st==='emerge'){p.kz*=1-Math.min(1,dt*10);p.v+=(K.sp*u*mul*(p.heim?.85:this.lass(.65)*.85)-p.v)*Math.min(1,dt*9);const w=(p.x-h.x)*Math.cos(p.a)+(p.y-h.y)*Math.sin(p.a)+p.v*dt;p.x=h.x+Math.cos(p.a)*w;p.y=h.y+Math.sin(p.a)*w;p.mv=clamp(p.v/(u*1.2),0,1);this.gang(p,p.v*dt,dt);if(w>u*1.1){const z=p.ziel;if(p.heim)this.heim(p);else this.bolt(p,undefined,undefined,z)}}
   else if(p.st==='run'){const x0=p.x,y0=p.y,ZX=p.via?p.via[0]:h.x,ZY=p.via?p.via[1]:h.y,dx=ZX-p.x,dy=ZY-p.y,d=Math.hypot(dx,dy),nah=d<u*2;let vt=0;
-   if(p.via&&(d<u*.4||p.t<5)){p.via=null;p.t=Math.max(p.t,5);if(R()<.9){p.wait=rnd(.9,1.6)*this.lass(2.7)*(this.w||1);p.t+=p.wait}return}
+   if(p.via&&(d<u*.4||p.t<5)){p.via=null;p.t=Math.max(p.t,5);if(!p.heim&&R()<.9){p.wait=rnd(.9,1.6)*this.lass(2.7)*(this.w||1);p.t+=p.wait}return}
    if(p.wait>0){p.wait-=dt;if((p.lk=(p.lk||0)-dt)<0){p.lk=rnd(.35,.9);p.kz=rnd(-.8,.8)}if(p.wait<=0){p.wait=0;p.kz=0;if(R()<.5)snd(K.s)}}
-   else{if((p.hk=(p.hk||0)-dt)<0){p.hk=rnd(.25,.5);p.hw=rnd(-.4,.4)}let want=Math.atan2(dy,dx)+(nah?0:p.heim?this.haken(p,d):p.hw);want=this.umgehe(p,want);const da=Math.abs(drehe(p,want,K.turn*(nah?2.4:1.5),dt));vt=K.sp*u*mul*p.fast*(da>1?.25:da>.5?.6:1);if(p.via)vt*=clamp(.35+d/(u*1.3),.35,1)}
-   p.v+=(vt-p.v)*Math.min(1,dt*(vt?9:13));p.x=clamp(p.x+Math.cos(p.a)*p.v*dt,u*.4,this.W-u*.4);p.y=clamp(p.y+Math.sin(p.a)*p.v*dt,u*.4,this.H-u*.4);this.raus(p,dt);const s=Math.hypot(p.x-x0,p.y-y0);p.mv=clamp(s/dt/(u*1.2),0,1);this.gang(p,s,dt);
-   if(!p.via&&d<u*1.03&&(Math.abs(wd(Math.atan2(dy,dx),p.a))<.6||d<u*.7||p.t<=0)){p.st='dive';p.w=-d;p.dir=Math.atan2(dy,dx);p.clip={h,a:p.dir,s:-1}}}
+   else{if((p.hk=(p.hk||0)-dt)<0){p.hk=rnd(.25,.5);p.hw=rnd(-.4,.4)}let want=Math.atan2(dy,dx)+(nah?0:p.heim?this.haken(p,d):p.hw);if(p.heim&&p.via&&p.t<8)p.via=null;const eng=!p.via&&p.t<(p.heim?8.5:4);if(eng)want=Math.atan2(dy,dx);else want=this.umgehe(p,want);const da=Math.abs(drehe(p,want,K.turn*(p.heim?3:nah?2.4:1.5),dt));vt=K.sp*u*mul*p.fast*(p.heim?(da>1.6?.35:da>.8?.65:1):da>1?.25:da>.5?.6:1);if(p.via&&!p.heim)vt*=clamp(.35+d/(u*1.3),.35,1)}
+   p.v+=(vt-p.v)*Math.min(1,dt*(p.heim?17:vt?9:13));p.x=clamp(p.x+Math.cos(p.a)*p.v*dt,u*.4,this.W-u*.4);p.y=clamp(p.y+Math.sin(p.a)*p.v*dt,u*.4,this.H-u*.4);if(p.via||p.t>=(p.heim?8.5:4))this.raus(p,dt);const s=Math.hypot(p.x-x0,p.y-y0);p.mv=clamp(s/dt/(u*1.2),0,1);this.gang(p,s,dt);
+   if(!p.via&&d<u*1.03&&(Math.abs(wd(Math.atan2(dy,dx),p.a))<.6||d<u*.7||p.t<=0)){p.st='dive';p.w=-d;p.dir=Math.atan2(dy,dx);if(Math.abs(wd(p.dir,p.a))>.7){p.dir=p.a;p.w=Math.min(0,-(dx*Math.cos(p.a)+dy*Math.sin(p.a)))}p.clip={h,a:p.dir,s:-1}}}
   else if(p.st==='dive'){drehe(p,p.dir,16,dt);p.v+=(K.sp*u*mul*(p.heim?1.7:(p.fast||1)*1.05)-p.v)*Math.min(1,dt*9);p.w+=p.v*dt;p.mv=1;this.gang(p,p.v*dt,dt);p.x=h.x+Math.cos(p.dir)*p.w;p.y=h.y+Math.sin(p.dir)*p.w;if(p.w>u*1.25){krume(4,2);this.unten(p)}}}
  // Schrittzähler aus dem zurückgelegten Weg, dazu die Sprunghöhe
  gang(p,s,dt){const v=s/dt/p.u,f=SCHRITT[p.k];p.L=f?f(v):1;p.gp=(p.gp+s/p.u/p.L)%1;p.ph+=dt*Math.min(14,v*4);const g=p.k==='hase'?1:p.k==='praerie'?.45*sanft((v-2)/1.6):p.k==='maus'?.35*sanft((v-2.6)/1.6):0,q=p.gp;p.hub=g*Math.min(1,v/2)*(q>.26&&q<.56?.24*Math.sin((q-.26)/.3*Math.PI):q>.72?.09*Math.sin((q-.72)/.28*Math.PI):0)}
@@ -472,6 +478,8 @@ class Stage{
   let k=this.stroke;const fresh=tap&&!(k&&this.time-k.t<.16&&Math.hypot(x-k.x,y-k.y)<this.u*1.5);
   if(fresh)k=this.stroke={x,y,t:this.time,hit:false};if(!k)return;
   this.contact={x,y,t:this.time};if(this.fe){this.pfoteF(x,y,fresh,k);return}if(fresh)for(const z of this.ps)if(z.st==='lauer'&&z.nest&&Math.hypot(z.nest.x-x,z.nest.y-y)<z.nest.r*1.05){z.nest.sh=.5;snd('raschel');if(R()<.45){z.x=z.nest.x;z.y=z.nest.y;z.heim=1;this.heim(z)}else z.t=Math.max(z.t,1.4)}
+  if(fresh)for(const z of this.ps){const q=this.huegel(z);if(q&&Math.hypot(q[0]-x,q[1]-y)<z.u*.75){k.hit=true;brumm();snd(KIND[z.k].s);this.fx.push({t:0,x,y,w:1});for(let i=0;i<10;i++)this.fx.push({t:0,x:q[0],y:q[1],vx:rnd(-1,1)*z.u*2,vy:rnd(-1,1)*z.u*2,r:rnd(.05,.1)*z.u,q:'#a08a5e'});if(g){g.idle=0;g.near=0;this.count('taps',z);g.seg.taps++;g.run.tr++;this.count('catches',z);g.catches++}
+   const h=this.holes.filter(o=>o!==z.hole).sort((a,b)=>Math.hypot(b.x-x,b.y-y)-Math.hypot(a.x-x,a.y-y))[0]||z.hole,T=clamp(Math.hypot(h.x-q[0],h.y-q[1])/(z.u*2.6),.5,2);z.hole=h;z.x=h.x;z.y=h.y;z.gang2={x0:q[0],y0:q[1],x1:h.x,y1:h.y,t:0,T,b:rnd(-.4,.4)};z.t=T+rnd(1.6,2.8);z.cue=0;return}}
   const p=this.near(x,y);
   if(fresh){for(const z of this.ps)if(Math.hypot(z.x-x,z.y-y)<z.u*4)z.droh=2.5;this.fx.push({t:0,x,y,w:1});if(g){g.idle=0;g.near=0;this.count('taps',p);g.seg.taps++}}
   // Hieb ins Leere: Pföteln am Loch lohnt sich, die Beute kommt etwas früher
@@ -496,8 +504,12 @@ class Stage{
  // Schreck: kurz zusammenzucken, dann Flucht. Auf der Flucht zählt jeder Treffer, hält aber nicht mehr auf
  schreck(p){if((p.st==='stun'||(p.st==='lug'&&p.re<0))&&p.heim)return;const neu=!p.heim;p.heim=1;brumm();snd(KIND[p.k].tot?'raschel':KIND[p.k].s);for(const o of this.cov)if(Math.hypot(o.x-p.x,o.y-p.y)<o.r)o.sh=.4;
   for(let i=0;i<7;i++)this.fx.push({t:0,x:p.x,y:p.y,vx:rnd(-1,1)*this.u*2.4,vy:rnd(-1,1)*this.u*2.4,r:rnd(.03,.08)*this.u,q:p.q});
-  if(this.g){this.count('catches',p);this.g.catches++}
-  if(p.st==='lug'){p.re=-1;p.kz=0}else if(p.st==='peek'){this.duck(p);p.scheu=2}else if(p.st==='duck'||p.st==='dive'||p.st==='emerge')return;else if(neu){p.v=0;p.wait=0;p.via=null;p.luft=false;p.hide=p.lure=null;p.st='stun';p.t=.4;const c=this.contact,d=c?Math.hypot(p.x-c.x,p.y-c.y):0;p.abz=wd((d>p.u*.12?Math.atan2(p.y-c.y,p.x-c.x):p.a)+(R()<.25?pick([-1,1])*rnd(.9,1.7):rnd(-.3,.3)),0);p.abw=wd(p.abz,p.a)}}
+  if(this.g){this.count('catches',p);this.g.catches++;this.gast()}
+  if(p.st==='lug'){p.re=-1;p.kz=0}else if(p.st==='peek'){this.duck(p);p.scheu=2}else if(p.st==='emerge'){const o=((p.x-p.clip.h.x)*Math.cos(p.a)+(p.y-p.clip.h.y)*Math.sin(p.a))/p.u;if(o<.32){p.e=(o+.66)/1.05;p.base=p.a;p.look=0;p.dreh=0;this.duck(p);p.scheu=2}else p.v=Math.max(p.v,p.u*4);return}else if(p.st==='duck'||p.st==='dive')return;else if(neu){p.v=0;p.wait=0;p.via=null;p.luft=false;p.hide=p.lure=null;p.st='stun';p.t=.16;const c=this.contact,d=c?Math.hypot(p.x-c.x,p.y-c.y):0;p.abz=wd((d>p.u*.12?Math.atan2(p.y-c.y,p.x-c.x):p.a)+(R()<.25?pick([-1,1])*rnd(.9,1.7):rnd(-.3,.3)),0);p.abw=wd(p.abz,p.a);
+   if(['hase','maus','hamster','praerie'].includes(p.k)){const w=p.u*rnd(.5,.8),[x1,y1]=this.frei(p,clamp(p.x+Math.cos(p.abz)*w,p.u*.4,this.W-p.u*.4),clamp(p.y+Math.sin(p.abz)*w,p.u*.4,this.H-p.u*.4)),q=Math.min(1,p.u*1.1/(Math.hypot(x1-p.x,y1-p.y)||1));p.wurf={x0:p.x,y0:p.y,x1:p.x+(x1-p.x)*q,y1:p.y+(y1-p.y)*q,t:0,T:.24,h:.34};p.t=.24}}}
+ // Drei Treffer kurz hintereinander: ein zweites Tier flitzt quer durchs Bild
+ gast(){const g=this.g;if(!g||g.test||g.calm||this.ps.length>2)return;g.serie=(g.serie||[]).filter(t=>this.time-t<40);g.serie.push(this.time);if(g.serie.length<3||this.time-(g.gast||-99)<75)return;g.serie=[];g.gast=this.time;g.gastT=rnd(1.5,3)}
+ huscht(){const k=KIND[this.k].bur||KIND[this.k].fly||KIND[this.k].tot||['fisch','schnur','licht','vogel'].includes(this.k)?(this.sc==='teich'?'fisch':'maus'):this.k,u=this.u;this.spawn(false,k);const p=this.ps[this.ps.length-1],s=pick([-1,1]),q=this.H>this.W*1.1;Object.assign(p,{bur:0,hole:null,gast:1,wieder:0,st:'weg',ruhig:0,clip:null,drin:0,t:12,v:0,z:0,luft:false});const a=rnd(.2,.8),b=rnd(.2,.8);if(q){p.x=s>0?-u:this.W+u;p.y=a*this.H;p.tx=s>0?this.W+u*3:-u*3;p.ty=b*this.H}else{p.x=a*this.W;p.y=s>0?-u:this.H+u;p.tx=b*this.W;p.ty=s>0?this.H+u*3:-u*3}p.a=Math.atan2(p.ty-p.y,p.tx-p.x);snd(KIND[k].s)}
  count(f,p){const g=this.g,k=p?p.k0:this.on1[0],d=g.delta[k]??={ms:0,taps:0,catches:0},r=g.run;d[f]++;if(f==='catches')r.f++;else{const i=r.s/30|0;r.h++;g.hiebe++;r.b[i]=(r.b[i]||0)+1;if(r.h===1)r.e=r.s;r.z=r.s}}
  step(dt){this.dt=dt;this.time+=dt;const g=this.g;if(this.fe){this.schrittF(dt);return}
   if(g&&!g.over){g.t+=dt;g.idle+=dt;g.near+=dt;g.sw+=dt;g.vw=(g.vw||0)+dt;g.seg.s=(g.seg.s||0)+dt;if(this.ps.some(p=>this.sichtbar(p)))g.seg.ms+=dt*1000;g.run.s+=dt;if((g.au+=dt)>15){g.au=0;sichern(g,false)}if(g.seg.s>=20)abschnitt(g);
@@ -511,6 +523,7 @@ class Stage{
    if(left<=0)finish()}
   if(this.geht){const z=this.geht;z.t+=dt;if(!z.zu&&(!this.ps.length||z.t>1.7)){z.zu=1;if(!z.schnitt&&!this.ps.length){this.geht=null;z.fn()}}if(this.geht&&z.zu){this.sl=Math.min(1,(this.sl||0)+dt*5);if(this.sl>=1){this.geht=null;z.fn()}}}else if(this.sl)this.sl=Math.max(0,this.sl-dt*3.5);
   for(const w of this.q)w.t-=dt;const due=this.q.filter(w=>w.t<=0);this.q=this.q.filter(w=>w.t>0);for(const w of due)this.spawn(this.demo&&!this.ps.length&&this.time<1,w.k,w.x===undefined?null:w)
+  if(g&&g.gastT>0&&!this.geht&&(g.gastT-=dt)<=0)this.huscht();
   for(const o of this.cov)o.sh=Math.max(0,o.sh-dt);
   const af=g&&!g.test?altF(cur()):1,W=this.w=(this.demo?1:S.wait*(af<1?1.2:1))*(g?PAUSE[g.w0]:1),mul=(g?TEMPO[g.t0]:1)*S.speed*af*(S.auto?this.af:1)*(g&&g.calm?.5:1);const lv=k=>g&&g.test?1:LVL[lvl(k)][1];
   for(const p of this.ps){if(BUR[p.st])this.dig(p,dt,mul*lv(p.k0)*p.temp);else this.bewege(p,dt,mul*lv(p.k0)*p.temp*(p.st==='go'?this.lass(.72):1),W)}
@@ -533,19 +546,19 @@ class Stage{
   else if(p.st==='go'||p.st==='flee'||p.st==='weg'){const fl=p.st!=='go',dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
    if(p.anl>0)p.anl-=dt;
    else{let want=Math.atan2(dy,dx);if(d>u)want+=(Math.sin(this.time*5+p.seed)*.45+(K.fly?Math.sin(this.time*8.3+p.seed*2)*.2:0))*K.wob*(p.st==='weg'?.4:1);if(p.nest)want+=this.haken(p,d);if(!p.luft&&p.k!=='fisch')want=this.umgehe(p,want);
-    const da=Math.abs(drehe(p,want,K.turn*(fl?2.2:1.4)*(d>u?1:2.2),dt));vt=K.sp*u*mul*(p.st==='weg'&&p.ruhig&&!this.geht?1.05:fl?1.75:1)*(da>1.2?.3:da>.6?.7:1);
-    if(p.k==='fisch'){vt*=fl?1.1:.6+.65*Math.max(0,Math.sin(this.time*2.4+p.seed));if(fl)acc=9}
+    const da=Math.abs(drehe(p,want,K.turn*(p.heim?3:fl?2.2:1.4)*(d>u?1:2.2),dt));if(p.heim&&!p.luft&&K.sp>3)acc=Math.max(acc,18);vt=K.sp*u*mul*(p.st==='weg'&&p.ruhig&&!this.geht?1.05:fl?1.75:1)*(da>1.2?.3:da>.6?.7:1);
+    if(p.k==='fisch'){vt*=fl?1.1:.6+.65*Math.max(0,Math.sin(this.time*2.4+p.seed));if(fl)acc=9;if(p.heim){acc=20;vt*=1.7}}
     if(p.luft){if(fl)acc*=1.6;zt=K.h*(fl?1.35:1);if(p.st!=='weg'){zt*=sanft(d/(u*1.8));vt*=clamp(.2+d/(u*1.5),.2,1)}}
     else if(K.flucht){hopp=true;acc=40;if((p.hT=(p.hT||0)-dt)<-(p.hP||.1)){p.hT=.2;p.hP=rnd(.08,.26)}if(p.hT>0){vt=K.sp*u*1.5*Math.min(1.3,mul);p.z=.2*Math.sin(Math.PI*(1-p.hT/.2))}else{vt=0;p.z=0}}
     if(p.st==='weg'){if(p.x<-u*1.4||p.y<-u*1.4||p.x>this.W+u*1.4||p.y>this.H+u*1.4||p.t<0)p.st='gone'}
     // Landen: Ziel suchen, sinken, aufsetzen, erst dann sitzen
     else if(p.luft){if(p.t<=0&&!p.lande&&p.drin){p.lande=1;p.t=3;[p.tx,p.ty]=this.frei(p,p.x+Math.cos(p.a)*u*1.6,p.y+Math.sin(p.a)*u*1.6)}if(d<u*.2||(p.lande&&p.t<=0)){vt=0;zt=0;if(p.z<.03){p.z=0;this.ruht(p,W)}}}
     else if(d<u*.3||(p.t<=0&&p.drin)||p.steck>.35){p.steck=0;if(hopp)p.z=0;this.ruht(p,W)}}}
-  else if(p.st==='stun'){p.ph+=dt*22;if([...this.down.values()].some(o=>this.time-o.t>.35&&Math.hypot(o.x-p.x,o.y-p.y)<u*.8)&&!p.wurf){this.stroke={x:p.x,y:p.y,t:this.time,hit:true};this.hit(p);return}if(p.heim){if(p.t<.26&&p.t>.1&&K.sp>3)zt=.12;if(p.t<.28&&p.abz!==undefined)drehe(p,p.abz,9,dt)}if(p.t<=0){if(p.geht)p.st='gone';else if(p.heim)this.heim(p);else this.aim(p,p.x,p.y)}}
+  else if(p.st==='stun'){p.ph+=dt*22;if([...this.down.values()].some(o=>this.time-o.t>.35&&Math.hypot(o.x-p.x,o.y-p.y)<u*.8)&&!p.wurf){this.stroke={x:p.x,y:p.y,t:this.time,hit:true};this.hit(p);return}if(p.heim&&p.abz!==undefined)drehe(p,p.abz,13,dt);if(p.t<=0&&!(p.heim&&p.wurf)){if(p.geht)p.st='gone';else if(p.heim)this.heim(p);else this.aim(p,p.x,p.y)}}
   else if(p.st==='caught'){if(p.t<.5&&p.held<2&&[...this.down.values()].some(o=>Math.hypot(o.x-p.x,o.y-p.y)<u)){p.held+=dt;p.t+=dt}
    // neue Beute kommt nach einer Pause
    if(p.t<.7&&!p.next&&!this.geht){p.next=true;this.q.push({k:p.k0,t:this.pause(),x:p.x,y:p.y})}if(p.t<=0)p.st='gone'}
-  if(p.wurf){const w=p.wurf;w.t+=dt;const k=Math.min(1,w.t/.46);p.x=w.x0+(w.x1-w.x0)*k;p.y=w.y0+(w.y1-w.y0)*k;p.z=.5*Math.sin(Math.PI*k);if(k>=1){p.wurf=null;p.z=0}p.mv=0;return}
+  if(p.wurf){const w=p.wurf;w.t+=dt;const k=Math.min(1,w.t/(w.T||.46));p.x=w.x0+(w.x1-w.x0)*k;p.y=w.y0+(w.y1-w.y0)*k;p.z=(w.h||.5)*Math.sin(Math.PI*k);if(k>=1){p.wurf=null;p.z=0}p.mv=0;return}
   const fest=p.st==='caught'||p.st==='stun';if(!hopp)p.z+=clamp(zt-p.z,-dt*(fest?5:2.3),dt*3.4);
   p.v+=(vt-p.v)*Math.min(1,dt*(fest?14:acc));p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;const r=u*.4;
   if(!p.drin&&p.x>r&&p.y>r&&p.x<this.W-r&&p.y<this.H-r)p.drin=1;if(p.drin&&p.st!=='weg'){p.x=clamp(p.x,r,this.W-r);p.y=clamp(p.y,r,this.H-r)}
@@ -563,7 +576,7 @@ class Stage{
    c.save();c.translate(p.x,p.y);c.rotate(p.a+(p.st==='stun'?Math.sin(this.time*30)*.16:0));c.scale(s,s);if(p.st==='caught'){c.scale(1.05,.85)}c.lineCap='round';c.lineJoin='round';DRAW[p.k](c,p,p.q);c.restore();c.restore();if(p.clip){const h=p.clip.h,g=c.createRadialGradient(h.x,h.y,0,h.x,h.y,u*.44);g.addColorStop(0,'#04060f');g.addColorStop(.78,'#060917');g.addColorStop(1,'rgba(4,6,15,0)');el(c,h.x,h.y,u*.44,u*.44,g)}}
   }
   this.funken(c,u)}
- funken(c,u){for(const f of this.fx){const k=f.t/.7;if(f.w){c.beginPath();c.arc(f.x,f.y,u*(.2+k*.8),0,TAU);c.lineWidth=u*.06*(1-k);c.strokeStyle=SCENE[this.sc].light?C('#1b3c9f',.6*(1-k)):`rgba(255,255,255,${.6*(1-k)})`;c.stroke()}else el(c,f.x+f.vx*k*.5,f.y+f.vy*k*.5,f.r*(1-k),f.r*(1-k)*.7,C(f.q,1-k,.2),f.vx)}
+ funken(c,u){for(const f of this.fx){const k=f.t/.7;if(f.w){c.beginPath();c.arc(f.x,f.y,u*(.2+k*.8),0,TAU);c.lineWidth=u*.06*(1-k);c.strokeStyle=SCENE[this.sc].light?C('#1b3c9f',.6*(1-k)):`rgba(255,255,255,${.6*(1-k)})`;c.stroke()}else {const e=Math.min(1,1-k);el(c,f.x+f.vx*Math.max(0,k)*.5,f.y+f.vy*Math.max(0,k)*.5,f.r*e,f.r*e*.7,C(f.q,e,.2),f.vx)}}
   if(this.sl){c.fillStyle=C('#0b1026',sanft(this.sl));c.fillRect(0,0,this.W,this.H)}}
  run(){if(this.on)return;this.on=true;let l=performance.now();const f=n=>{if(!this.on)return;const dt=Math.min(.05,(n-l)/1000);l=n;this.step(dt);this.draw();requestAnimationFrame(f)};requestAnimationFrame(f)}
  stop(){this.on=false}

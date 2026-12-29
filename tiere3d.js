@@ -221,7 +221,7 @@ class Raum {
  modell(p) { let m = this.m.get(p); if (m && m.k !== p.k) { this.raus(p, m); m = null } if (!m) m = neuesModell(p, this.sc), this.m.set(p, m); return m }
  raus(p, m) { for (const g of [m.halt, m.welt, m.fleck]) if (g) { this.sc.remove(g); weg(g) } this.m.delete(p) }
  zeichne(st, dt) { if (this.aus) return; if (this.bg !== st.bg) { this.bg = st.bg; this.boden(st) } const { W, H, u } = st, t = st.time, da = new Set(st.ps); for (const [p, m] of this.m) if (!da.has(p)) this.raus(p, m);
-  const lagen = this.spar ? 4 : st.ps.length > 7 ? 5 : LAGEN; for (const p of st.ps) { if (p.k === 'schnur' && p.trail.length < 2) continue; const m = this.modell(p); m.W = W; m.H = H; haltung(p, m, u, t, Math.max(.001, dt)); if (m.L) for (const l of m.L) l.visible = l.userData.lage <= lagen ; const da = p.st !== 'lauer'; m.halt.visible = da; if (m.welt) m.welt.visible = da; if (m.fleck && !da) m.fleck.visible = false; else if (m.fleck) m.fleck.visible = true }
+  const lagen = this.spar ? 4 : st.ps.length > 7 ? 5 : LAGEN; for (const p of st.ps) { if (p.k === 'schnur' && p.trail.length < 2) continue; const m = this.modell(p); m.W = W; m.H = H; haltung(p, m, u, t, Math.max(.001, dt)); if (m.L) for (const l of m.L) l.visible = l.userData.lage <= lagen ; const da = p.st !== 'lauer' && p.st !== 'under'; m.halt.visible = da; if (m.welt) m.welt.visible = da; if (m.fleck && !da) m.fleck.visible = false; }
   for (const c of this.cov) c.k.position.x = c.x + (c.o.sh > 0 ? S(c.o.sh * 50) * u * .05 : 0);
   this.r.render(this.sc, this.cam);
   /* Zu langsam? Erst sparsamer zeichnen, danach zur flachen Darstellung wechseln */
