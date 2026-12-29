@@ -1,5 +1,5 @@
 // Online immer die neueste Fassung, offline die gespeicherte. Bei neuen Dateien: Liste ergänzen und VERSION erhöhen.
-const VERSION = 'pfotenjagd-11';
+const VERSION = 'pfotenjagd-12';
 const FILES = ['./', 'index.html', 'manifest.json', 'three.min.js', 'tiere3d.js', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
